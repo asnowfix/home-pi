@@ -20,6 +20,7 @@ esac
 exec chromium \
   ${GPU_FLAG:+"$GPU_FLAG"} \
   --kiosk \
+  --password-store=basic \
   --noerrdialogs \
   --disable-infobars \
   --no-first-run \
