@@ -5,6 +5,9 @@ MAESTRAL_VENV="/opt/maestral-venv"
 
 # Common cleanup function
 cleanup_maestral() {
+    # USB automount rule (installed by the nas profile)
+    rm -f /etc/udev/rules.d/99-usb-automount.rules
+
     # Reload udev rules
     udevadm control --reload-rules
     udevadm trigger
@@ -58,6 +61,7 @@ if [ "$1" = "purge" ]; then
     # rm -f /var/log/rclone-sync.log
     # Note: /data/GoogleDrive and rclone.conf are preserved for safety
 
+    rm -f /etc/homepi/profile
     echo "homepi-server has been purged."
 fi
 

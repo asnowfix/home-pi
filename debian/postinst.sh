@@ -5,17 +5,51 @@ MAESTRAL_VENV="/opt/maestral-venv"
 RCLONE_USER="${SUDO_USER:-$(getent passwd 1000 | cut -d: -f1)}"
 GDRIVE_LOCAL="/data/GoogleDrive"
 RCLONE_MIN_VERSION="1.65"
+PROFILE_FILE="/etc/homepi/profile"
 
-# Create log file with appropriate permissions
-touch /var/log/usb-automount.log
-chmod 644 /var/log/usb-automount.log
+# Profile: "kiosk" (default) or "nas". Order: $HOMEPI_PROFILE, then /etc/homepi/profile,
+# then an existing NAS install (so upgrades do not flip a running NAS), else kiosk.
+# Install as NAS:  sudo env HOMEPI_PROFILE=nas apt install ./homepi-server_*.deb
+detect_profile() {
+    if [ -n "$HOMEPI_PROFILE" ]; then
+        echo "$HOMEPI_PROFILE"
+    elif [ -r "$PROFILE_FILE" ]; then
+        tr -d '[:space:]' < "$PROFILE_FILE"
+    elif [ -L /usr/local/bin/maestral ] || [ -d "$GDRIVE_LOCAL" ] \
+            || systemctl is-enabled --quiet rclone-watch-gdrive.service 2>/dev/null; then
+        echo nas
+    else
+        echo kiosk
+    fi
+}
 
-# Create /media directory if it doesn't exist
-mkdir -p /media
+# Common to every profile
+common_setup() {
+    # Ensure en_US.UTF-8 locale is generated and set as system default
+    if ! grep -q "^en_US.UTF-8" /etc/locale.gen 2>/dev/null; then
+        echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
+    fi
+    locale-gen en_US.UTF-8
+    update-locale LANG=en_US.UTF-8
+}
 
-# Check if the script is being run during package installation
-if [ "$1" = "configure" ]; then
-    # Reload udev rules
+# Kiosk profile: Chromium kiosk files are already shipped; the URL is per device.
+kiosk_setup() {
+    echo "homepi-server: kiosk profile."
+    echo "Configure the kiosk with:  sudo homepi-kiosk-setup <url> [autologin-user]"
+}
+
+# NAS profile: USB automount, Maestral (Dropbox), rclone (Google Drive)
+nas_setup() {
+    # Create log file with appropriate permissions
+    touch /var/log/usb-automount.log
+    chmod 644 /var/log/usb-automount.log
+
+    # Create /media directory if it doesn't exist
+    mkdir -p /media
+
+    # Activate the USB automount udev rule (shipped outside /etc/udev so kiosks do not get it)
+    install -m 644 /usr/share/homepi/nas/99-usb-automount.rules /etc/udev/rules.d/99-usb-automount.rules
     echo "Reloading udev rules..."
     udevadm control --reload-rules
     udevadm trigger
@@ -23,13 +57,6 @@ if [ "$1" = "configure" ]; then
     echo "homepi-server: USB automount configured."
     echo "USB devices will now automatically mount to /media/<label> when plugged in."
     echo "Check /var/log/usb-automount.log for mount/unmount activity."
-
-    # Ensure en_US.UTF-8 locale is generated and set as system default
-    if ! grep -q "^en_US.UTF-8" /etc/locale.gen 2>/dev/null; then
-        echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
-    fi
-    locale-gen en_US.UTF-8
-    update-locale LANG=en_US.UTF-8
 
     # Install Maestral Dropbox client
     echo ""
@@ -136,6 +163,20 @@ if [ "$1" = "configure" ]; then
     echo ""
     echo " Safe to re-run at any time if something goes wrong."
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+}
+
+# Check if the script is being run during package installation
+if [ "$1" = "configure" ]; then
+    PROFILE="$(detect_profile)"
+    case "$PROFILE" in
+        kiosk|nas) ;;
+        *) echo "ERROR: unknown profile '$PROFILE' (expected kiosk or nas)" >&2; exit 1 ;;
+    esac
+    mkdir -p /etc/homepi
+    echo "$PROFILE" > "$PROFILE_FILE"
+
+    common_setup
+    "${PROFILE}_setup"
 fi
 
 # Exit successfully
