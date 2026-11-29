@@ -15,6 +15,7 @@ What's shipped today:
 - [x] Google Drive sync via rclone + inotify (`rclone-gdrive-watch.sh`, `systemd/rclone-*`)
   - push: inotify watches `/data/GoogleDrive` → `gdrive:` with 5s debounce
   - pull: systemd timer polls `gdrive:` → `/data/GoogleDrive` every 30s via bisync
+- [x] Chromium kiosk (`kiosk/`): labwc session + idle display-off, opt-in with `sudo homepi-kiosk-setup <url>`; the URL is the only per-device difference
 - [x] Debian meta-package build pipeline (`homepi-server` ARM64 .deb)
 - [x] Orchestrator-pattern CI/CD (tag → build → draft release)
 - [x] Manual install path (`install-usb-automount.sh`)

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=homepi kiosk
+Comment=Chromium kiosk on labwc (see /etc/homepi/kiosk.conf)
+Exec=/usr/local/bin/homepi-kiosk-session
+Type=Application

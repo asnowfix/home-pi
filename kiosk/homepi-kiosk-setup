@@ -1,0 +1,69 @@
+#!/bin/bash
+# Turn this Pi into a Chromium kiosk showing <url>. Safe to re-run (e.g. to change the URL).
+#   sudo homepi-kiosk-setup <url> [autologin-user]
+#   sudo homepi-kiosk-setup --disable
+set -e
+
+CONF=/etc/homepi/kiosk.conf
+LIGHTDM=/etc/lightdm/lightdm.conf
+SESSION=homepi-kiosk
+
+[ "$(id -u)" -eq 0 ] || { echo "Run as root: sudo $0 $*" >&2; exit 1; }
+
+# Set key=value in the [Seat:*] section of lightdm.conf (the main file overrides lightdm.conf.d).
+set_lightdm() {
+    local key="$1" value="$2"
+    if grep -qE "^[#[:space:]]*${key}=" "$LIGHTDM"; then
+        sed -i -E "s|^[#[:space:]]*${key}=.*|${key}=${value}|" "$LIGHTDM"
+    else
+        sed -i "/^\[Seat:\*\]/a ${key}=${value}" "$LIGHTDM"
+    fi
+}
+
+if [ "$1" = "--disable" ]; then
+    if [ -f "$LIGHTDM.homepi-bak" ]; then
+        mv "$LIGHTDM.homepi-bak" "$LIGHTDM"
+        echo "Restored original $LIGHTDM. Reboot to leave kiosk mode."
+    else
+        echo "No kiosk backup of $LIGHTDM found; nothing to restore."
+    fi
+    exit 0
+fi
+
+URL="$1"
+USER_NAME="${2:-${SUDO_USER:-$(getent passwd 1000 | cut -d: -f1)}}"
+case "$URL" in
+    *\'*) echo "The URL must not contain a single quote." >&2; exit 1 ;;
+    http://*|https://*) ;;
+    *) echo "Usage: sudo $0 <http(s)://url> [autologin-user] | --disable" >&2; exit 1 ;;
+esac
+id "$USER_NAME" >/dev/null 2>&1 || { echo "Unknown user: $USER_NAME" >&2; exit 1; }
+
+echo "Installing kiosk dependencies..."
+apt-get install -y lightdm labwc chromium swayidle wlopm wlr-randr wireplumber
+
+# Configuration: update URL and user in place, keeping any other overrides (mode, volume...)
+mkdir -p /etc/homepi
+[ -f "$CONF" ] || : > "$CONF"
+set_conf() {
+    # Values are single-quoted: the file is sourced as shell and URLs contain & and ?
+    local tmp
+    tmp=$(mktemp)
+    grep -v "^$1=" "$CONF" > "$tmp" || true
+    printf "%s='%s'\n" "$1" "$2" >> "$tmp"
+    cat "$tmp" > "$CONF"
+    rm -f "$tmp"
+}
+set_conf KIOSK_URL "$URL"
+set_conf KIOSK_USER "$USER_NAME"
+
+# Point LightDM at the kiosk session (one backup of the original, kept for --disable)
+[ -f "$LIGHTDM" ] || printf '[LightDM]\n[Seat:*]\n' > "$LIGHTDM"
+[ -f "$LIGHTDM.homepi-bak" ] || cp -p "$LIGHTDM" "$LIGHTDM.homepi-bak"
+set_lightdm autologin-user "$USER_NAME"
+set_lightdm autologin-user-timeout 0
+set_lightdm autologin-session "$SESSION"
+set_lightdm user-session "$SESSION"
+
+echo "Kiosk configured: $URL (autologin: $USER_NAME)."
+echo "Reboot, or run 'sudo systemctl restart lightdm' to start it now."

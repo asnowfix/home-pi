@@ -254,10 +254,13 @@ gh secret list --repo asnowfix/home-pi
 - `python3-pip`
 - `python3-venv`
 
-**Package contents:**
+**Package contents** (the file copy step exists twice, in `package-release.yml` and `pr-package.yml`: keep both in sync):
 - `/usr/local/bin/usb-automount.sh` - USB automount script
 - `/usr/local/bin/diagnose-disks.sh` - Diagnostic script
 - `/etc/udev/rules.d/99-usb-automount.rules` - udev rules
+- `/usr/local/bin/start-chromium-kiosk.sh`, `start-idle-monitor.sh`, `homepi-kiosk-session`, `homepi-kiosk-setup` - Chromium kiosk (opt-in: `sudo homepi-kiosk-setup <url> [user]`)
+- `/usr/local/lib/homepi-kiosk/profile.sh` - hardware adaptation layer: per-model defaults (Pi 3 and older: GPU off, 720p), documents every setting; `start-kiosk-tuning.sh` applies display mode and HDMI audio at session start
+- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, plus optional `KIOSK_GPU`, `KIOSK_MODE`, `KIOSK_AUDIO`, `KIOSK_VOLUME` overrides), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
 - Maintainer scripts: `postinst`, `prerm`, `postrm`
 
 ### Troubleshooting
