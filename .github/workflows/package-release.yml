@@ -93,8 +93,22 @@ jobs:
           cp locale/locale-sanitize.sh .debpkg/etc/profile.d/locale-sanitize.sh
           chmod 644 .debpkg/etc/profile.d/locale-sanitize.sh
 
+          # Chromium kiosk (opt-in via `homepi-kiosk-setup <url>`; only the URL differs per device)
+          cp kiosk/start-chromium-kiosk.sh .debpkg/usr/local/bin/start-chromium-kiosk.sh
+          cp kiosk/start-idle-monitor.sh .debpkg/usr/local/bin/start-idle-monitor.sh
+          cp kiosk/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-session
+          cp kiosk/homepi-kiosk-setup .debpkg/usr/local/bin/homepi-kiosk-setup
+          chmod +x .debpkg/usr/local/bin/start-chromium-kiosk.sh .debpkg/usr/local/bin/start-idle-monitor.sh \
+                   .debpkg/usr/local/bin/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-setup
+          mkdir -p .debpkg/etc/homepi/kiosk/labwc .debpkg/usr/share/wayland-sessions
+          cp kiosk/kiosk.conf .debpkg/etc/homepi/kiosk.conf
+          cp kiosk/labwc/autostart .debpkg/etc/homepi/kiosk/labwc/autostart
+          cp kiosk/homepi-kiosk.desktop .debpkg/usr/share/wayland-sessions/homepi-kiosk.desktop
+
           # DEBIAN maintainer scripts
           mkdir -p .debpkg/DEBIAN
+          # Keep the per-device kiosk URL across upgrades
+          echo /etc/homepi/kiosk.conf > .debpkg/DEBIAN/conffiles
           cp debian/postinst.sh .debpkg/DEBIAN/postinst
           cp debian/prerm.sh .debpkg/DEBIAN/prerm
           cp debian/postrm.sh .debpkg/DEBIAN/postrm

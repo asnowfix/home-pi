@@ -258,6 +258,8 @@ gh secret list --repo asnowfix/home-pi
 - `/usr/local/bin/usb-automount.sh` - USB automount script
 - `/usr/local/bin/diagnose-disks.sh` - Diagnostic script
 - `/etc/udev/rules.d/99-usb-automount.rules` - udev rules
+- `/usr/local/bin/start-chromium-kiosk.sh`, `start-idle-monitor.sh`, `homepi-kiosk-session`, `homepi-kiosk-setup` - Chromium kiosk (opt-in: `sudo homepi-kiosk-setup <url> [user]`)
+- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, the only per-device settings), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
 - Maintainer scripts: `postinst`, `prerm`, `postrm`
 
 ### Troubleshooting

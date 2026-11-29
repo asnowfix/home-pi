@@ -34,12 +34,20 @@ cleanup_rclone_services() {
     systemctl daemon-reload
 }
 
+# Leave kiosk mode: restore the LightDM config saved by homepi-kiosk-setup
+cleanup_kiosk() {
+    if [ -f /etc/lightdm/lightdm.conf.homepi-bak ]; then
+        mv /etc/lightdm/lightdm.conf.homepi-bak /etc/lightdm/lightdm.conf
+    fi
+}
+
 # Check if the script is being run during package purge (complete removal)
 if [ "$1" = "purge" ]; then
     echo "Purging homepi-server configuration..."
 
     cleanup_maestral
     cleanup_rclone_services
+    cleanup_kiosk
 
     # Optionally remove Maestral config and cache (commented out for safety)
     # User data is typically in ~/.config/maestral and ~/.cache/maestral
@@ -59,6 +67,7 @@ if [ "$1" = "remove" ]; then
 
     cleanup_maestral
     cleanup_rclone_services
+    cleanup_kiosk
 
     echo "homepi-server has been removed."
     echo "Note: Maestral/rclone configuration and synced files are preserved."

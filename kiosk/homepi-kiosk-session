@@ -1,0 +1,3 @@
+#!/bin/sh
+# Wayland session started by LightDM: labwc with the homepi kiosk config.
+exec labwc -C /etc/homepi/kiosk/labwc

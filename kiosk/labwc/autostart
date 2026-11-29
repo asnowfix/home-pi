@@ -1,0 +1,2 @@
+/usr/local/bin/start-idle-monitor.sh &
+/usr/local/bin/start-chromium-kiosk.sh &
