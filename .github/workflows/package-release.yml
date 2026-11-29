@@ -98,8 +98,13 @@ jobs:
           cp kiosk/start-idle-monitor.sh .debpkg/usr/local/bin/start-idle-monitor.sh
           cp kiosk/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-session
           cp kiosk/homepi-kiosk-setup .debpkg/usr/local/bin/homepi-kiosk-setup
+          cp kiosk/start-kiosk-tuning.sh .debpkg/usr/local/bin/start-kiosk-tuning.sh
           chmod +x .debpkg/usr/local/bin/start-chromium-kiosk.sh .debpkg/usr/local/bin/start-idle-monitor.sh \
-                   .debpkg/usr/local/bin/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-setup
+                   .debpkg/usr/local/bin/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-setup \
+                   .debpkg/usr/local/bin/start-kiosk-tuning.sh
+          # Hardware adaptation layer: per-model defaults + per-device overrides (sourced, not executed)
+          mkdir -p .debpkg/usr/local/lib/homepi-kiosk
+          cp kiosk/kiosk-profile.sh .debpkg/usr/local/lib/homepi-kiosk/profile.sh
           mkdir -p .debpkg/etc/homepi/kiosk/labwc .debpkg/usr/share/wayland-sessions
           cp kiosk/kiosk.conf .debpkg/etc/homepi/kiosk.conf
           cp kiosk/labwc/autostart .debpkg/etc/homepi/kiosk/labwc/autostart

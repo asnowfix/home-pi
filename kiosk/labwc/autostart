@@ -1,2 +1,3 @@
+/usr/local/bin/start-kiosk-tuning.sh
 /usr/local/bin/start-idle-monitor.sh &
 /usr/local/bin/start-chromium-kiosk.sh &

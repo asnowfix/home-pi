@@ -33,17 +33,29 @@ fi
 URL="$1"
 USER_NAME="${2:-${SUDO_USER:-$(getent passwd 1000 | cut -d: -f1)}}"
 case "$URL" in
+    *\'*) echo "The URL must not contain a single quote." >&2; exit 1 ;;
     http://*|https://*) ;;
     *) echo "Usage: sudo $0 <http(s)://url> [autologin-user] | --disable" >&2; exit 1 ;;
 esac
 id "$USER_NAME" >/dev/null 2>&1 || { echo "Unknown user: $USER_NAME" >&2; exit 1; }
 
 echo "Installing kiosk dependencies..."
-apt-get install -y lightdm labwc chromium swayidle wlopm
+apt-get install -y lightdm labwc chromium swayidle wlopm wlr-randr wireplumber
 
-# Configuration: URL and autologin user are the only per-device values
+# Configuration: update URL and user in place, keeping any other overrides (mode, volume...)
 mkdir -p /etc/homepi
-printf 'KIOSK_URL=%s\nKIOSK_USER=%s\n' "$URL" "$USER_NAME" > "$CONF"
+[ -f "$CONF" ] || : > "$CONF"
+set_conf() {
+    # Values are single-quoted: the file is sourced as shell and URLs contain & and ?
+    local tmp
+    tmp=$(mktemp)
+    grep -v "^$1=" "$CONF" > "$tmp" || true
+    printf "%s='%s'\n" "$1" "$2" >> "$tmp"
+    cat "$tmp" > "$CONF"
+    rm -f "$tmp"
+}
+set_conf KIOSK_URL "$URL"
+set_conf KIOSK_USER "$USER_NAME"
 
 # Point LightDM at the kiosk session (one backup of the original, kept for --disable)
 [ -f "$LIGHTDM" ] || printf '[LightDM]\n[Seat:*]\n' > "$LIGHTDM"

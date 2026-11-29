@@ -1,21 +1,14 @@
 #!/bin/sh
 # Launch Chromium in kiosk mode. The start page comes from the command line,
-# else from KIOSK_URL in /etc/homepi/kiosk.conf.
-CONF=/etc/homepi/kiosk.conf
-if [ "$#" -eq 0 ] && [ -r "$CONF" ]; then
-    # shellcheck disable=SC1090
-    . "$CONF"
-    set -- "$KIOSK_URL"
-fi
+# else from KIOSK_URL (see kiosk-profile.sh for all settings).
+PROFILE=/usr/local/lib/homepi-kiosk/profile.sh
+# shellcheck disable=SC1090
+[ -r "$PROFILE" ] && . "$PROFILE"
 
-# Pi 3 and older only have a GLES 2.0 driver; Chromium's GPU process then fails to
-# create its context and the window stays blank. Fall back to software rendering there.
+[ "$#" -eq 0 ] && [ -n "$KIOSK_URL" ] && set -- "$KIOSK_URL"
+
 GPU_FLAG=""
-MODEL=$(tr -d '\0' < /proc/device-tree/model 2>/dev/null)
-case "$MODEL" in
-    "Raspberry Pi Zero"*|"Raspberry Pi 2"*|"Raspberry Pi 3"*|"Raspberry Pi Model"*|"Raspberry Pi Compute Module 3"*)
-        GPU_FLAG="--disable-gpu" ;;
-esac
+[ "$KIOSK_GPU" = "off" ] && GPU_FLAG="--disable-gpu"
 
 exec chromium \
   ${GPU_FLAG:+"$GPU_FLAG"} \
