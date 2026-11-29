@@ -254,7 +254,7 @@ gh secret list --repo asnowfix/home-pi
 - `python3-pip`
 - `python3-venv`
 
-**Package contents:**
+**Package contents** (the file copy step exists twice, in `package-release.yml` and `pr-package.yml`: keep both in sync):
 - `/usr/local/bin/usb-automount.sh` - USB automount script
 - `/usr/local/bin/diagnose-disks.sh` - Diagnostic script
 - `/etc/udev/rules.d/99-usb-automount.rules` - udev rules
