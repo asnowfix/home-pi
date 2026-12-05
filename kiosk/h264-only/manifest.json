@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "homepi H.264 only",
+  "description": "Makes YouTube send H.264, which the Pi can decode in hardware.",
+  "version": "1.0",
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["h264.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    }
+  ]
+}

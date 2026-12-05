@@ -27,8 +27,9 @@ jobs:
           cp diagnose-disks.sh .debpkg/usr/local/bin/diagnose-disks.sh
           chmod +x .debpkg/usr/local/bin/diagnose-disks.sh
 
-          mkdir -p .debpkg/etc/udev/rules.d
-          cp 99-usb-automount.rules .debpkg/etc/udev/rules.d/99-usb-automount.rules
+          # NAS profile only: postinst installs it into /etc/udev/rules.d
+          mkdir -p .debpkg/usr/share/homepi/nas
+          cp 99-usb-automount.rules .debpkg/usr/share/homepi/nas/99-usb-automount.rules
 
           mkdir -p .debpkg/etc/systemd/system
           cp maestral/maestral@.service .debpkg/etc/systemd/system/maestral@.service
@@ -61,6 +62,8 @@ jobs:
           # Hardware adaptation layer: per-model defaults + per-device overrides (sourced, not executed)
           mkdir -p .debpkg/usr/local/lib/homepi-kiosk
           cp kiosk/kiosk-profile.sh .debpkg/usr/local/lib/homepi-kiosk/profile.sh
+          mkdir -p .debpkg/usr/share/homepi/h264-only
+          cp kiosk/h264-only/manifest.json kiosk/h264-only/h264.js .debpkg/usr/share/homepi/h264-only/
           mkdir -p .debpkg/etc/homepi/kiosk/labwc .debpkg/usr/share/wayland-sessions
           cp kiosk/kiosk.conf .debpkg/etc/homepi/kiosk.conf
           cp kiosk/labwc/autostart .debpkg/etc/homepi/kiosk/labwc/autostart

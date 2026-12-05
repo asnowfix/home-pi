@@ -242,6 +242,19 @@ gh secret list --repo asnowfix/home-pi
    - Set `source_branch`: `main`
    - Run workflow
 
+### Install profiles
+
+The package has two profiles, chosen by `postinst` (recorded in `/etc/homepi/profile`):
+
+| Profile | Installs/activates | Use |
+|---------|--------------------|-----|
+| `kiosk` (default) | Chromium kiosk files (see `homepi-kiosk-setup`), hardware adaptation layer | Display Pis |
+| `nas` | everything in `kiosk` is shipped but inert, plus USB automount udev rule, Maestral, rclone Google Drive sync | NAS Pi |
+
+Order of choice: `$HOMEPI_PROFILE`, then `/etc/homepi/profile`, then an existing NAS install (Maestral symlink, `/data/GoogleDrive` or the enabled rclone unit) is kept as `nas`, else `kiosk`.
+Install as NAS: `sudo env HOMEPI_PROFILE=nas apt install ./homepi-server_*.deb`
+(or `echo nas | sudo tee /etc/homepi/profile` before installing). The USB automount rule ships in `/usr/share/homepi/nas/` and is copied into `/etc/udev/rules.d/` by the `nas` profile only.
+
 ### Package Details
 
 **Package name:** `homepi-server`
@@ -257,10 +270,11 @@ gh secret list --repo asnowfix/home-pi
 **Package contents** (the file copy step exists twice, in `package-release.yml` and `pr-package.yml`: keep both in sync):
 - `/usr/local/bin/usb-automount.sh` - USB automount script
 - `/usr/local/bin/diagnose-disks.sh` - Diagnostic script
-- `/etc/udev/rules.d/99-usb-automount.rules` - udev rules
+- `/usr/share/homepi/nas/99-usb-automount.rules` - udev rules (activated by the `nas` profile)
 - `/usr/local/bin/start-chromium-kiosk.sh`, `start-idle-monitor.sh`, `homepi-kiosk-session`, `homepi-kiosk-setup` - Chromium kiosk (opt-in: `sudo homepi-kiosk-setup <url> [user]`)
-- `/usr/local/lib/homepi-kiosk/profile.sh` - hardware adaptation layer: per-model defaults (Pi 3 and older: GPU off, 720p), documents every setting; `start-kiosk-tuning.sh` applies display mode and HDMI audio at session start
-- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, plus optional `KIOSK_GPU`, `KIOSK_MODE`, `KIOSK_AUDIO`, `KIOSK_VOLUME` overrides), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
+- `/usr/local/lib/homepi-kiosk/profile.sh` - hardware adaptation layer: per-model defaults (Pi 3 and older: 720p, H.264 only on YouTube), documents every setting; `start-kiosk-tuning.sh` applies display mode and HDMI audio at session start
+- `/usr/share/homepi/h264-only/` - small Chromium extension that makes YouTube send H.264, so that a Pi 3 can decode video in hardware (loaded when `KIOSK_H264=on`)
+- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, plus optional `KIOSK_GPU`, `KIOSK_H264`, `KIOSK_MODE`, `KIOSK_AUDIO`, `KIOSK_VOLUME`, `KIOSK_USER_AGENT` overrides), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
 - Maintainer scripts: `postinst`, `prerm`, `postrm`
 
 ### Troubleshooting
