@@ -273,7 +273,7 @@ Install as NAS: `sudo env HOMEPI_PROFILE=nas apt install ./homepi-server_*.deb`
 - `/usr/share/homepi/nas/99-usb-automount.rules` - udev rules (activated by the `nas` profile)
 - `/usr/local/bin/start-chromium-kiosk.sh`, `start-idle-monitor.sh`, `homepi-kiosk-session`, `homepi-kiosk-setup` - Chromium kiosk (opt-in: `sudo homepi-kiosk-setup <url> [user]`)
 - `/usr/local/lib/homepi-kiosk/profile.sh` - hardware adaptation layer: per-model defaults (Pi 3 and older: GPU off, 720p), documents every setting; `start-kiosk-tuning.sh` applies display mode and HDMI audio at session start
-- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, plus optional `KIOSK_GPU`, `KIOSK_MODE`, `KIOSK_AUDIO`, `KIOSK_VOLUME` overrides), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
+- `/etc/homepi/kiosk.conf` (conffile: `KIOSK_URL`, `KIOSK_USER`, plus optional `KIOSK_GPU`, `KIOSK_MODE`, `KIOSK_AUDIO`, `KIOSK_VOLUME`, `KIOSK_USER_AGENT` overrides), `/etc/homepi/kiosk/labwc/autostart`, `/usr/share/wayland-sessions/homepi-kiosk.desktop`
 - Maintainer scripts: `postinst`, `prerm`, `postrm`
 
 ### Troubleshooting
