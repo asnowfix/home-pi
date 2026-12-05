@@ -9,6 +9,9 @@ PROFILE=/usr/local/lib/homepi-kiosk/profile.sh
 
 [ -n "$KIOSK_USER_AGENT" ] && set -- "--user-agent=$KIOSK_USER_AGENT" "$@"
 
+H264_EXTENSION=/usr/share/homepi/h264-only
+[ "$KIOSK_H264" = "on" ] && set -- "--load-extension=$H264_EXTENSION" "$@"
+
 GPU_FLAG=""
 [ "$KIOSK_GPU" = "off" ] && GPU_FLAG="--disable-gpu"
 
