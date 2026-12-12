@@ -3,6 +3,7 @@ Description=HDMI-CEC remote keys as keyboard input (homepi kiosk)
 ConditionPathExists=/dev/cec0
 
 [Service]
+EnvironmentFile=-/etc/homepi/kiosk.conf
 # Runs only when KIOSK_CEC=on in /etc/homepi/kiosk.conf; otherwise it is skipped, not failed.
 ExecCondition=/bin/sh -c '. /usr/local/lib/homepi-kiosk/profile.sh; [ "$KIOSK_CEC" = on ]'
 ExecStart=/usr/local/bin/homepi-cec-keys

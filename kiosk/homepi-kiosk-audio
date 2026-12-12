@@ -1,0 +1,30 @@
+#!/bin/sh
+# Make the HDMI output the default audio sink, unmute it and set KIOSK_VOLUME.
+#   homepi-kiosk-audio             retry for a while: PipeWire may still be starting
+#   homepi-kiosk-audio --restart   restart WirePlumber first: its HDMI output disappears while
+#                                  the TV is in standby, and Chromium's sound would stay on the
+#                                  (unplugged) analog jack. Run in the kiosk user's session.
+PROFILE=/usr/local/lib/homepi-kiosk/profile.sh
+# shellcheck disable=SC1090
+[ -r "$PROFILE" ] && . "$PROFILE"
+
+[ "$KIOSK_AUDIO" = "hdmi" ] || exit 0
+command -v wpctl >/dev/null 2>&1 || exit 0
+
+if [ "$1" = "--restart" ]; then
+    systemctl --user restart wireplumber
+    sleep 3
+fi
+
+i=0
+while [ "$i" -lt 30 ]; do
+    SINK=$(wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep -i hdmi | grep -oE '[0-9]+\.' | head -n 1 | tr -d .)
+    [ -n "$SINK" ] && break
+    i=$((i + 1)); sleep 1
+done
+if [ -n "$SINK" ]; then
+    wpctl set-default "$SINK"
+    wpctl set-mute "$SINK" 0
+    [ -n "$KIOSK_VOLUME" ] && wpctl set-volume "$SINK" "$KIOSK_VOLUME"
+fi
+exit 0
