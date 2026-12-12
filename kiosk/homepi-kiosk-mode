@@ -1,0 +1,26 @@
+#!/bin/sh
+# Apply KIOSK_MODE (display mode, e.g. 1280x720@60) to the first output.
+#   homepi-kiosk-mode             once, at session start
+#   homepi-kiosk-mode --retry     for up to ~30 s: after a TV standby the modes may take a while
+#                                 to come back, and the output meanwhile falls back to the
+#                                 TV's preferred mode. Run in the kiosk user's Wayland session.
+PROFILE=/usr/local/lib/homepi-kiosk/profile.sh
+# shellcheck disable=SC1090
+[ -r "$PROFILE" ] && . "$PROFILE"
+
+[ -n "$KIOSK_MODE" ] && command -v wlr-randr >/dev/null 2>&1 || exit 0
+
+SIZE="${KIOSK_MODE%%@*}"
+tries=1
+[ "$1" = "--retry" ] && tries=15
+i=0
+while [ "$i" -lt "$tries" ]; do
+    OUTPUT=$(wlr-randr | awk '/^[^ ]/ {print $1; exit}')
+    if [ -n "$OUTPUT" ]; then
+        wlr-randr --output "$OUTPUT" --mode "$KIOSK_MODE" 2>/dev/null
+        wlr-randr | grep -q "${SIZE} px.*current" && exit 0
+    fi
+    i=$((i + 1))
+    [ "$i" -lt "$tries" ] && sleep 2
+done
+exit 0

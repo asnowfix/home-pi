@@ -28,11 +28,19 @@ if [ "$1" = "remove" ] || [ "$1" = "upgrade" ]; then
         "$MAESTRAL_VENV/bin/maestral" stop 2>/dev/null || true
     fi
 
+    # Stop the CEC key bridge (kiosk profile)
+    systemctl stop homepi-cec-keys.service 2>/dev/null || true
+
     # Stop rclone sync services
     echo "Stopping rclone sync services..."
     systemctl stop rclone-watch-gdrive.service 2>/dev/null || true
     systemctl stop rclone-pull-gdrive.timer 2>/dev/null || true
     systemctl stop rclone-pull-gdrive.service 2>/dev/null || true
+fi
+
+# Not an upgrade: also disable the CEC key bridge
+if [ "$1" = "remove" ]; then
+    systemctl disable homepi-cec-keys.service 2>/dev/null || true
 fi
 
 # Exit successfully

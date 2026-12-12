@@ -37,6 +37,12 @@ common_setup() {
 kiosk_setup() {
     echo "homepi-server: kiosk profile."
     echo "Configure the kiosk with:  sudo homepi-kiosk-setup <url> [autologin-user]"
+
+    # TV remote keys over HDMI-CEC: enabled as a service, runs only when KIOSK_CEC=on
+    # (sudo homepi-kiosk-setup --cec on). The condition in the unit skips it otherwise.
+    systemctl daemon-reload || true
+    systemctl enable homepi-cec-keys.service 2>/dev/null || true
+    systemctl restart homepi-cec-keys.service 2>/dev/null || true
 }
 
 # NAS profile: USB automount, Maestral (Dropbox), rclone (Google Drive)

@@ -7,8 +7,9 @@
 #   KIOSK_GPU     on|off   Chromium GPU rasterisation        (default: on)
 #   KIOSK_H264    on|off   YouTube sends H.264 only, for hardware decoding
 #                          (default: on for YouTube URLs on Pi 3 and older, else off)
+#   KIOSK_CEC     on|off   TV remote keys (HDMI-CEC) as keyboard input: arrows, OK, Stop=Back, Play/Pause (default: off)
 #   KIOSK_MODE    WxH@Hz   display mode, e.g. 1280x720@60     (default: 1280x720@60 on Pi 3 and older, else the display's preferred mode)
-#   KIOSK_AUDIO   hdmi|auto  hdmi makes the HDMI output the default sink (default: hdmi)
+#   KIOSK_AUDIO   hdmi|analog|auto  output made the default sink: hdmi, the 3.5 mm jack, or none (default: hdmi)
 #   KIOSK_VOLUME  0.0-1.0  output volume, applied at session start (default: untouched)
 #   KIOSK_USER_AGENT       browser identity (default: a smart TV one for youtube.com/tv, else Chromium's own)
 
@@ -20,6 +21,7 @@ KIOSK_AUDIO=hdmi
 KIOSK_VOLUME=
 KIOSK_USER_AGENT=
 KIOSK_H264=
+KIOSK_CEC=off
 KIOSK_LOW_POWER=
 
 KIOSK_MODEL=$(cat /proc/device-tree/model 2>/dev/null | tr -d '\0')
