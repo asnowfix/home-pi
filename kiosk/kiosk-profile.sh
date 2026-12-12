@@ -9,7 +9,7 @@
 #                          (default: on for YouTube URLs on Pi 3 and older, else off)
 #   KIOSK_CEC     on|off   TV remote keys (HDMI-CEC) as keyboard input: arrows, OK, Stop=Back, Play/Pause (default: off)
 #   KIOSK_MODE    WxH@Hz   display mode, e.g. 1280x720@60     (default: 1280x720@60 on Pi 3 and older, else the display's preferred mode)
-#   KIOSK_AUDIO   hdmi|auto  hdmi makes the HDMI output the default sink (default: hdmi)
+#   KIOSK_AUDIO   hdmi|analog|auto  output made the default sink: hdmi, the 3.5 mm jack, or none (default: hdmi)
 #   KIOSK_VOLUME  0.0-1.0  output volume, applied at session start (default: untouched)
 #   KIOSK_USER_AGENT       browser identity (default: a smart TV one for youtube.com/tv, else Chromium's own)
 

@@ -1,24 +1,41 @@
 #!/bin/sh
-# Make the HDMI output the default audio sink, unmute it and set KIOSK_VOLUME.
+# Make the audio output chosen by KIOSK_AUDIO (hdmi, or analog for the 3.5 mm jack) the default
+# sink, unmute it and set KIOSK_VOLUME.
 #   homepi-kiosk-audio             retry for a while: PipeWire may still be starting
-#   homepi-kiosk-audio --restart   restart WirePlumber first: its HDMI output disappears while
-#                                  the TV is in standby, and Chromium's sound would stay on the
-#                                  (unplugged) analog jack. Run in the kiosk user's session.
+#   homepi-kiosk-audio --restart   with KIOSK_AUDIO=hdmi, restart WirePlumber first: its HDMI output
+#                                  disappears while the TV is in standby, and Chromium's sound would
+#                                  stay on the analog jack. Run in the kiosk user's session.
+# The Pi 3 analog output cannot detect a plug: it always exists, plugged in or not.
 PROFILE=/usr/local/lib/homepi-kiosk/profile.sh
 # shellcheck disable=SC1090
 [ -r "$PROFILE" ] && . "$PROFILE"
 
-[ "$KIOSK_AUDIO" = "hdmi" ] || exit 0
+case "$KIOSK_AUDIO" in
+    hdmi|analog) ;;
+    *) exit 0 ;;
+esac
 command -v wpctl >/dev/null 2>&1 || exit 0
 
-if [ "$1" = "--restart" ]; then
+# The sinks section of `wpctl status`: HDMI is the one whose description says so, analog is the other
+sinks() {
+    wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p'
+}
+find_sink() {
+    if [ "$KIOSK_AUDIO" = "hdmi" ]; then
+        sinks | grep -i hdmi
+    else
+        sinks | grep -E '[0-9]+\.' | grep -vi hdmi
+    fi | grep -oE '[0-9]+\.' | head -n 1 | tr -d .
+}
+
+if [ "$1" = "--restart" ] && [ "$KIOSK_AUDIO" = "hdmi" ]; then
     systemctl --user restart wireplumber
     sleep 3
 fi
 
 i=0
 while [ "$i" -lt 30 ]; do
-    SINK=$(wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep -i hdmi | grep -oE '[0-9]+\.' | head -n 1 | tr -d .)
+    SINK=$(find_sink)
     [ -n "$SINK" ] && break
     i=$((i + 1)); sleep 1
 done
