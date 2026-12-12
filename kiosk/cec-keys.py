@@ -12,7 +12,7 @@ is restarted when the bus has been silent for too long (the TV normally talks ev
 
 When the TV goes to standby (it broadcasts Standby) the screen is switched off, and
 nothing is sent to the TV meanwhile (announcing the active source would wake it). The
-screen comes back, and the HDMI audio output is selected again, when the TV reports
+screen comes back, with KIOSK_MODE and the HDMI audio output selected again, when the TV reports
 being on or on the first remote key. KIOSK_USER, from /etc/homepi/kiosk.conf, is the
 account that owns the Wayland session.
 
@@ -140,6 +140,13 @@ def screen(on):
         subprocess.run(command, timeout=10, check=False)
 
 
+def mode():
+    """After standby the output can come back at the TV's preferred mode: apply KIOSK_MODE again."""
+    command = session_command(["/usr/local/bin/homepi-kiosk-mode", "--retry"])
+    if command:
+        subprocess.Popen(command)   # retries for up to ~30 s: do not block the key loop
+
+
 def audio():
     """After standby the HDMI audio output is gone: restart WirePlumber and select it again."""
     command = session_command(["/usr/local/bin/homepi-kiosk-audio", "--restart"])
@@ -183,6 +190,7 @@ def main():
         nonlocal standby, last_announce, last_traffic
         standby = False
         screen(True)
+        mode()
         audio()
         announce(proc)
         last_announce = last_traffic = time.time()

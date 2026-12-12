@@ -101,7 +101,8 @@ jobs:
           cp kiosk/homepi-kiosk-setup .debpkg/usr/local/bin/homepi-kiosk-setup
           cp kiosk/start-kiosk-tuning.sh .debpkg/usr/local/bin/start-kiosk-tuning.sh
           cp kiosk/homepi-kiosk-audio .debpkg/usr/local/bin/homepi-kiosk-audio
-          chmod +x .debpkg/usr/local/bin/homepi-kiosk-audio
+          cp kiosk/homepi-kiosk-mode .debpkg/usr/local/bin/homepi-kiosk-mode
+          chmod +x .debpkg/usr/local/bin/homepi-kiosk-audio .debpkg/usr/local/bin/homepi-kiosk-mode
           chmod +x .debpkg/usr/local/bin/start-chromium-kiosk.sh .debpkg/usr/local/bin/start-idle-monitor.sh \
                    .debpkg/usr/local/bin/homepi-kiosk-session .debpkg/usr/local/bin/homepi-kiosk-setup \
                    .debpkg/usr/local/bin/start-kiosk-tuning.sh
