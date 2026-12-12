@@ -10,7 +10,7 @@ answers its polls, so the active source is re-announced regularly, and cec-clien
 is restarted when the bus has been silent for too long (the TV normally talks every
 ~15 seconds).
 
-When the TV goes to standby (it broadcasts Standby) the screen is switched off, and
+When the TV goes to standby (it broadcasts Standby) the video is paused, the screen is switched off, and
 nothing is sent to the TV meanwhile (announcing the active source would wake it). The
 screen comes back, with KIOSK_MODE and the HDMI audio output selected again, when the TV reports
 being on or on the first remote key. KIOSK_USER, from /etc/homepi/kiosk.conf, is the
@@ -140,6 +140,13 @@ def screen(on):
         subprocess.run(command, timeout=10, check=False)
 
 
+def pause_video():
+    """Pause the video in the browser when the TV goes to standby, so that nothing keeps streaming."""
+    command = session_command(["/usr/local/bin/homepi-kiosk-pause"])
+    if command:
+        subprocess.run(command, timeout=10, check=False)
+
+
 def mode():
     """After standby the output can come back at the TV's preferred mode: apply KIOSK_MODE again."""
     command = session_command(["/usr/local/bin/homepi-kiosk-mode", "--retry"])
@@ -217,9 +224,10 @@ def main():
             if STANDBY.search(line) and not standby:
                 standby = True
                 release()
+                pause_video()
                 screen(False)
                 last_poll = now
-                log("TV standby -> screen off")
+                log("TV standby -> video paused, screen off")
             power = POWER.search(line)
             if standby and power and power.group(1) == "on":
                 wake("TV on")

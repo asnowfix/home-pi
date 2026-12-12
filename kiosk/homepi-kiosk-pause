@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pause the video playing in Chromium, through its media-control interface (MPRIS).
+# Unlike the play/pause key this only pauses: a video that is already paused stays paused.
+# Run in the kiosk user's session (needs its D-Bus session bus).
+for name in $(busctl --user list --no-legend 2>/dev/null | awk '/org\.mpris\.MediaPlayer2\.chromium/ {print $1}'); do
+    busctl --user call "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Pause >/dev/null 2>&1
+done
+exit 0
