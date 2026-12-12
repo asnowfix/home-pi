@@ -106,6 +106,10 @@ jobs:
           # Hardware adaptation layer: per-model defaults + per-device overrides (sourced, not executed)
           mkdir -p .debpkg/usr/local/lib/homepi-kiosk
           cp kiosk/kiosk-profile.sh .debpkg/usr/local/lib/homepi-kiosk/profile.sh
+          cp kiosk/cec-keys.py .debpkg/usr/local/bin/homepi-cec-keys
+          chmod +x .debpkg/usr/local/bin/homepi-cec-keys
+          mkdir -p .debpkg/lib/systemd/system
+          cp kiosk/homepi-cec-keys.service .debpkg/lib/systemd/system/homepi-cec-keys.service
           mkdir -p .debpkg/usr/share/homepi/h264-only
           cp kiosk/h264-only/manifest.json kiosk/h264-only/h264.js .debpkg/usr/share/homepi/h264-only/
           mkdir -p .debpkg/etc/homepi/kiosk/labwc .debpkg/usr/share/wayland-sessions
