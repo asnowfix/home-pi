@@ -52,11 +52,18 @@ All version tags must match the pattern `v*.*.*` (e.g., `v0.1.0`, `v1.2.3`).
 
 ## Package Structure
 
-The `homepi-server` meta-package currently includes:
-- USB automount: `usb-automount.sh`, `99-usb-automount.rules`
-- Diagnostics: `diagnose-disks.sh`
-- Maestral Dropbox client (installed via postinst)
-- Maintainer scripts: `debian/postinst.sh`, `debian/prerm.sh`, `debian/postrm.sh`
+The `homepi-server` meta-package installs one of two profiles, chosen by `postinst` (`$HOMEPI_PROFILE`, then `/etc/homepi/profile`, then an existing NAS is kept as `nas`, else `kiosk`):
+
+- **`kiosk`** (default): a Chromium kiosk on a Pi driving a screen or TV. Shipped files live in `kiosk/`:
+  - `homepi-kiosk-setup` sets the page and the LightDM autologin; `kiosk.conf` holds the per-device settings.
+  - `kiosk-profile.sh` is the hardware adaptation layer: per-model defaults (Pi 3 and older get 720p, GPU on, H.264 only on YouTube), overridden by `kiosk.conf`.
+  - `start-chromium-kiosk.sh`, `start-kiosk-tuning.sh`, `start-idle-monitor.sh` and the labwc session start the browser and apply the profile; `homepi-kiosk-mode`, `homepi-kiosk-audio` and `homepi-kiosk-pause` set the display mode, the audio output and pause the video.
+  - `h264-only/` is a small Chromium extension that makes YouTube send H.264, which a Pi 3 can decode in hardware.
+  - `cec-keys.py` with `homepi-cec-keys.service` turns TV remote keys (HDMI-CEC) into keyboard events and follows the TV into standby (off unless `KIOSK_CEC=on`).
+- **`nas`**: USB automount (`usb-automount.sh`, `99-usb-automount.rules`), `diagnose-disks.sh`, the Maestral Dropbox client and rclone sync. None of it is installed on a kiosk.
+- Maintainer scripts: `debian/postinst.sh`, `debian/prerm.sh`, `debian/postrm.sh`.
+
+The file copy step exists twice, in `package-release.yml` and `pr-package.yml`: a file added to one must be added to the other. `CONTRIBUTING.md` lists the package contents and settings in full.
 
 All files must exist and be properly formatted for the package build to succeed.
 
