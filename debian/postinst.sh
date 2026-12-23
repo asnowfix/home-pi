@@ -31,6 +31,27 @@ common_setup() {
     fi
     locale-gen en_US.UTF-8
     update-locale LANG=en_US.UTF-8
+
+    maintenance_setup
+}
+
+# Daily reboot between 02:00 and 06:00; after a reboot, weekly apt upgrade and homepi-server update.
+# deb-systemd-helper keeps a timer disabled by the administrator disabled across upgrades.
+maintenance_setup() {
+    for timer in homepi-reboot.timer homepi-upgrade.timer homepi-self-update.timer; do
+        deb-systemd-helper unmask "$timer" >/dev/null || true
+        if deb-systemd-helper --quiet was-enabled "$timer"; then
+            deb-systemd-helper enable "$timer" >/dev/null || true
+        else
+            deb-systemd-helper update-state "$timer" >/dev/null || true
+        fi
+    done
+    systemctl daemon-reload || true
+    # Start the reboot timer only: starting the others now would run apt right away,
+    # during this installation. They start at the next boot.
+    if systemctl is-enabled --quiet homepi-reboot.timer 2>/dev/null; then
+        systemctl restart homepi-reboot.timer || true
+    fi
 }
 
 # Kiosk profile: Chromium kiosk files are already shipped; the URL is per device.
@@ -158,6 +179,10 @@ nas_setup() {
     systemctl daemon-reload
     systemctl enable rclone-watch-gdrive.service
     systemctl enable rclone-pull-gdrive.timer
+    # On a package upgrade, restart what prerm stopped
+    if [ -n "$PREVIOUS_VERSION" ]; then
+        systemctl start rclone-watch-gdrive.service rclone-pull-gdrive.timer || true
+    fi
 
     echo ""
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -173,6 +198,7 @@ nas_setup() {
 
 # Check if the script is being run during package installation
 if [ "$1" = "configure" ]; then
+    PREVIOUS_VERSION="$2"
     PROFILE="$(detect_profile)"
     case "$PROFILE" in
         kiosk|nas) ;;

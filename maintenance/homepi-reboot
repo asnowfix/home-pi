@@ -1,0 +1,20 @@
+#!/bin/bash
+# Daily reboot, run by homepi-reboot.service. Skips the night instead of rebooting when unsafe.
+UPTIME_FILE="${HOMEPI_UPTIME_FILE:-/proc/uptime}"
+
+# A Pi has no battery-backed clock: when NTP corrects the time just after boot, the timer
+# can fire again. Never reboot twice in a row.
+read -r uptime _ < "$UPTIME_FILE"
+if [ "${uptime%.*}" -lt 3600 ]; then
+    echo "homepi-reboot: up for less than an hour, skipping."
+    exit 0
+fi
+
+# Do not interrupt a package installation
+if pgrep -x 'apt|apt-get|dpkg' >/dev/null; then
+    echo "homepi-reboot: apt or dpkg is running, skipping."
+    exit 0
+fi
+
+echo "homepi-reboot: daily reboot."
+exec systemctl reboot

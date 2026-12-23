@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Weekly install of the latest published homepi-server release from GitHub.
+
+Run by homepi-self-update.service after each boot; does nothing until a week has passed
+since the last successful check. Force a check with: sudo homepi-self-update --now
+
+Drafts and pre-releases (PR test builds) are never installed, and nothing is downgraded.
+"""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com/repos/asnowfix/home-pi/releases/latest"
+STAMP = Path(os.environ.get("HOMEPI_SELF_UPDATE_STAMP", "/var/lib/homepi/last-self-update"))
+INTERVAL_DAYS = 7
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "homepi-self-update"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
+
+
+def installed_version():
+    return subprocess.run(
+        ["dpkg-query", "-W", "-f=${Version}", "homepi-server"],
+        check=True, stdout=subprocess.PIPE, universal_newlines=True,
+    ).stdout.strip()
+
+
+def is_newer(candidate, current):
+    return subprocess.run(["dpkg", "--compare-versions", candidate, "gt", current]).returncode == 0
+
+
+def install(asset):
+    data = fetch(asset["browser_download_url"])
+    digest = asset.get("digest") or ""
+    if digest.startswith("sha256:") and digest != "sha256:" + hashlib.sha256(data).hexdigest():
+        raise SystemExit("homepi-self-update: checksum mismatch, not installing")
+    with tempfile.TemporaryDirectory() as directory:
+        os.chmod(directory, 0o755)  # apt reads the file as the _apt user
+        package = Path(directory) / Path(asset["name"]).name
+        package.write_bytes(data)
+        package.chmod(0o644)
+        subprocess.run(
+            ["apt-get", "install", "-y", "-o", "DPkg::Lock::Timeout=600",
+             "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold",
+             str(package)],
+            check=True, env=dict(os.environ, DEBIAN_FRONTEND="noninteractive"),
+        )
+
+
+def main():
+    forced = "--now" in sys.argv[1:]
+    today = int(time.time() // 86400)
+    try:
+        last = int(STAMP.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        last = 0
+    if not forced and today - last < INTERVAL_DAYS:
+        print("homepi-self-update: checked {} day(s) ago, nothing to do.".format(today - last))
+        return
+
+    current = installed_version()
+    if "~pr" in current and not forced:
+        print("homepi-self-update: {} is a PR test build, leaving it in place.".format(current))
+        return
+
+    release = json.loads(fetch(API).decode("utf-8"))
+    latest = release["tag_name"].lstrip("v")
+    if is_newer(latest, current):
+        assets = [a for a in release["assets"]
+                  if a["name"].startswith("homepi-server_") and a["name"].endswith("_arm64.deb")]
+        if not assets:
+            raise SystemExit("homepi-self-update: release {} has no arm64 package".format(latest))
+        print("homepi-self-update: upgrading {} to {}.".format(current, latest), flush=True)
+        install(assets[0])
+    else:
+        print("homepi-self-update: {} installed, latest release is {}.".format(current, latest))
+
+    STAMP.parent.mkdir(parents=True, exist_ok=True)
+    STAMP.write_text("{}\n".format(today), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

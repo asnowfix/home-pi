@@ -1,0 +1,6 @@
+[Unit]
+Description=Daily reboot (homepi)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/homepi-reboot

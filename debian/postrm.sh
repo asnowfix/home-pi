@@ -44,6 +44,22 @@ cleanup_kiosk() {
     fi
 }
 
+# The unit files are removed by dpkg; this handles the enablement state
+cleanup_maintenance() {
+    for timer in homepi-reboot.timer homepi-upgrade.timer homepi-self-update.timer; do
+        if [ "$1" = "purge" ]; then
+            deb-systemd-helper purge "$timer" >/dev/null || true
+            deb-systemd-helper unmask "$timer" >/dev/null || true
+        else
+            deb-systemd-helper mask "$timer" >/dev/null || true
+        fi
+    done
+    if [ "$1" = "purge" ]; then
+        rm -f /var/lib/homepi/last-upgrade /var/lib/homepi/last-self-update
+    fi
+    systemctl daemon-reload 2>/dev/null || true
+}
+
 # Check if the script is being run during package purge (complete removal)
 if [ "$1" = "purge" ]; then
     echo "Purging homepi-server configuration..."
@@ -51,6 +67,7 @@ if [ "$1" = "purge" ]; then
     cleanup_maestral
     cleanup_rclone_services
     cleanup_kiosk
+    cleanup_maintenance purge
 
     # Optionally remove Maestral config and cache (commented out for safety)
     # User data is typically in ~/.config/maestral and ~/.cache/maestral
@@ -72,6 +89,7 @@ if [ "$1" = "remove" ]; then
     cleanup_maestral
     cleanup_rclone_services
     cleanup_kiosk
+    cleanup_maintenance remove
 
     echo "homepi-server has been removed."
     echo "Note: Maestral/rclone configuration and synced files are preserved."

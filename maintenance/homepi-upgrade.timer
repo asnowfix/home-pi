@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly apt upgrade, checked after each boot (homepi)
+
+[Timer]
+# A timer rather than a boot service, so that the upgrade does not delay the boot
+OnBootSec=5min
+
+[Install]
+WantedBy=timers.target
