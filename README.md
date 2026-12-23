@@ -50,7 +50,7 @@ For more commands: `maestral --help`
 Installed by the Debian package on every profile:
 
 - the Pi reboots once a day, at a random time between 02:00 and 06:00 local time;
-- once a week, five minutes after a reboot, it runs the equivalent of `apt update && apt upgrade`
+- once a week, five minutes after a reboot, it runs the equivalent of `apt update && apt upgrade && apt autoremove`
   (a kernel upgrade takes effect at the following night's reboot);
 - once a week, ten minutes after a reboot, it installs the latest **published** GitHub release of
   `homepi-server` if it is newer than the installed one. Draft releases and PR test builds are never

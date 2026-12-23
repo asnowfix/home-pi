@@ -23,6 +23,7 @@ APT=(apt-get -y -o DPkg::Lock::Timeout=600
 dpkg --configure -a --force-confdef --force-confold   # finish an interrupted run
 "${APT[@]}" update
 "${APT[@]}" upgrade --with-new-pkgs                   # same as "apt upgrade"
+"${APT[@]}" autoremove                                # old kernels, unused dependencies
 
 mkdir -p "$(dirname "$STAMP")"
 echo "$today" > "$STAMP"
