@@ -17,6 +17,7 @@ What's shipped today:
   - pull: systemd timer polls `gdrive:` → `/data/GoogleDrive` every 30s via bisync
 - [x] Chromium kiosk (`kiosk/`): labwc session + idle display-off, opt-in with `sudo homepi-kiosk-setup <url>`; the URL is the only per-device difference
 - [x] Install profiles: `kiosk` (default) and `nas` (USB automount, Maestral, rclone); see CONTRIBUTING.md
+- [x] Daily reboot (02:00 to 06:00) and weekly apt upgrade and self-update from the latest published release (`maintenance/`)
 - [x] Debian meta-package build pipeline (`homepi-server` ARM64 .deb)
 - [x] Orchestrator-pattern CI/CD (tag → build → draft release)
 - [x] Manual install path (`install-usb-automount.sh`)

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Weekly apt upgrade, run by homepi-upgrade.service after each boot; does nothing until
+# a week has passed since the last successful one. Force a run with: sudo homepi-upgrade --now
+set -e
+
+STAMP="${HOMEPI_UPGRADE_STAMP:-/var/lib/homepi/last-upgrade}"
+INTERVAL_DAYS=7
+
+# Compare day numbers, not seconds: the reboot time varies from night to night
+today=$(( $(date +%s) / 86400 ))
+last=0
+[ -r "$STAMP" ] && read -r last < "$STAMP"
+if [ "$1" != "--now" ] && [ $(( today - last )) -lt "$INTERVAL_DAYS" ]; then
+    echo "homepi-upgrade: last upgrade $(( today - last )) day(s) ago, nothing to do."
+    exit 0
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+# Unattended: wait for other apt users, and keep locally modified configuration files
+APT=(apt-get -y -o DPkg::Lock::Timeout=600
+     -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+
+dpkg --configure -a --force-confdef --force-confold   # finish an interrupted run
+"${APT[@]}" update
+"${APT[@]}" upgrade --with-new-pkgs                   # same as "apt upgrade"
+"${APT[@]}" autoremove                                # old kernels, unused dependencies
+
+mkdir -p "$(dirname "$STAMP")"
+echo "$today" > "$STAMP"
+echo "homepi-upgrade: done."

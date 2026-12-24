@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly homepi-server package update (homepi)
+Wants=network-online.target
+# Never two apt runs at once: wait for the upgrade when both are due
+After=network-online.target time-sync.target homepi-upgrade.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/homepi-self-update

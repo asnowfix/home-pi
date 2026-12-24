@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily reboot between 02:00 and 06:00 local time (homepi)
+After=time-sync.target
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+RandomizedDelaySec=3h55m
+# A reboot missed while powered off must not happen later in the day
+Persistent=false
+
+[Install]
+WantedBy=timers.target

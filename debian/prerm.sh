@@ -38,8 +38,10 @@ if [ "$1" = "remove" ] || [ "$1" = "upgrade" ]; then
     systemctl stop rclone-pull-gdrive.service 2>/dev/null || true
 fi
 
-# Not an upgrade: also disable the CEC key bridge
+# Not an upgrade: also disable the CEC key bridge and stop the maintenance timers.
+# A running upgrade or self-update service is left alone: it may be what is upgrading this package.
 if [ "$1" = "remove" ]; then
+    systemctl stop homepi-reboot.timer homepi-upgrade.timer homepi-self-update.timer 2>/dev/null || true
     systemctl disable homepi-cec-keys.service 2>/dev/null || true
 fi
 

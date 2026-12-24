@@ -77,9 +77,17 @@ jobs:
           cp kiosk/labwc/autostart .debpkg/etc/homepi/kiosk/labwc/autostart
           cp kiosk/homepi-kiosk.desktop .debpkg/usr/share/wayland-sessions/homepi-kiosk.desktop
 
+          # Daily reboot and weekly apt upgrade (all profiles)
+          cp maintenance/homepi-reboot maintenance/homepi-upgrade maintenance/homepi-self-update .debpkg/usr/local/bin/
+          chmod +x .debpkg/usr/local/bin/homepi-reboot .debpkg/usr/local/bin/homepi-upgrade .debpkg/usr/local/bin/homepi-self-update
+          mkdir -p .debpkg/lib/systemd/system
+          cp maintenance/homepi-reboot.service maintenance/homepi-reboot.timer \
+             maintenance/homepi-upgrade.service maintenance/homepi-upgrade.timer \
+             maintenance/homepi-self-update.service maintenance/homepi-self-update.timer .debpkg/lib/systemd/system/
+
           mkdir -p .debpkg/DEBIAN
-          # Keep the per-device kiosk URL across upgrades
-          echo /etc/homepi/kiosk.conf > .debpkg/DEBIAN/conffiles
+          # Keep the per-device kiosk URL and Maestral user list across upgrades
+          printf '%s\n' /etc/homepi/kiosk.conf /etc/homepi/maestral-users > .debpkg/DEBIAN/conffiles
           cp debian/postinst.sh .debpkg/DEBIAN/postinst
           cp debian/prerm.sh .debpkg/DEBIAN/prerm
           cp debian/postrm.sh .debpkg/DEBIAN/postrm

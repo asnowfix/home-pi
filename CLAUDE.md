@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Current components:
 1. **USB Automount** - udev-triggered script that auto-mounts/unmounts USB drives to `/media/<label>-<device>`
 2. **Maestral** - Dropbox sync client installed in an isolated Python venv at `/opt/maestral-venv/`
+3. **Maintenance** - systemd timers in `maintenance/`: daily reboot between 02:00 and 06:00, weekly apt upgrade and homepi-server self-update after a reboot
 
 ## Key Files
 

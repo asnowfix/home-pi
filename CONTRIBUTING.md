@@ -270,6 +270,7 @@ Install as NAS: `sudo env HOMEPI_PROFILE=nas apt install ./homepi-server_*.deb`
 **Package contents** (the file copy step exists twice, in `package-release.yml` and `pr-package.yml`: keep both in sync):
 - `/usr/local/bin/usb-automount.sh` - USB automount script
 - `/usr/local/bin/diagnose-disks.sh` - Diagnostic script
+- `/usr/local/bin/homepi-reboot`, `homepi-upgrade`, `homepi-self-update` + `/lib/systemd/system/homepi-{reboot,upgrade,self-update}.{service,timer}` - daily reboot between 02:00 and 06:00; after a reboot, weekly apt upgrade and autoremove, weekly install of the latest published release (all profiles; a disabled timer stays disabled across package upgrades)
 - `/usr/share/homepi/nas/99-usb-automount.rules` - udev rules (activated by the `nas` profile)
 - `/usr/local/bin/start-chromium-kiosk.sh`, `start-idle-monitor.sh`, `homepi-kiosk-session`, `homepi-kiosk-setup` - Chromium kiosk (opt-in: `sudo homepi-kiosk-setup <url> [user]`)
 - `/usr/local/lib/homepi-kiosk/profile.sh` - hardware adaptation layer: per-model defaults (Pi 3 and older: 720p, H.264 only on YouTube), documents every setting; `start-kiosk-tuning.sh` applies the display mode at session start (`homepi-kiosk-mode`) and starts `homepi-kiosk-audio` (the `KIOSK_AUDIO` output, HDMI or the analog jack, as default sink, unmuted, at `KIOSK_VOLUME`)

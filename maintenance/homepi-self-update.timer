@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly homepi-server update, checked after each boot (homepi)
+
+[Timer]
+OnBootSec=10min
+
+[Install]
+WantedBy=timers.target
